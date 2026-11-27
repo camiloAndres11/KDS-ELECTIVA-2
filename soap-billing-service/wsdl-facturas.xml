@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:sch="http://dian.gov.co/facturacion/v1" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://dian.gov.co/facturacion/v1" targetNamespace="http://dian.gov.co/facturacion/v1">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://dian.gov.co/facturacion/v1">
+
+    <!-- Entidad Emisor -->
+    <xs:complexType name="EmisorType">
+        <xs:sequence>
+            <xs:element name="nit" type="xs:string"/>
+            <xs:element name="razonSocial" type="xs:string"/>
+            <xs:element name="codigoMunicipio" type="xs:string"/>
+            <xs:element name="regimen" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Entidad Adquiriente -->
+    <xs:complexType name="AdquirienteType">
+        <xs:sequence>
+            <xs:element name="numeroIdentificacion" type="xs:string"/>
+            <xs:element name="tipoIdentificacion" type="xs:string"/>
+            <xs:element name="nombreCompleto" type="xs:string"/>
+            <xs:element name="email" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Linea de detalle de producto -->
+    <xs:complexType name="LineaFacturaType">
+        <xs:sequence>
+            <xs:element name="codigoProducto" type="xs:string"/>
+            <xs:element name="descripcion" type="xs:string"/>
+            <xs:element name="cantidad" type="xs:int"/>
+            <xs:element name="precioUnitario" type="xs:decimal"/>
+            <xs:element name="subtotal" type="xs:decimal"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Peticion: Emitir Factura -->
+    <xs:element name="EmitirFacturaElectronicaRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="numeroFactura" type="xs:string"/>
+                <xs:element name="fechaEmision" type="xs:dateTime"/>
+                <xs:element name="emisor" type="tns:EmisorType"/>
+                <xs:element name="adquiriente" type="tns:AdquirienteType"/>
+                <xs:element maxOccurs="unbounded" name="lineas" type="tns:LineaFacturaType"/>
+                <xs:element name="subtotal" type="xs:decimal"/>
+                <xs:element name="iva" type="xs:decimal"/>
+                <xs:element name="impoconsumo" type="xs:decimal"/>
+                <xs:element name="total" type="xs:decimal"/>
+                <xs:element name="claveTecnica" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Respuesta: Emitir Factura -->
+    <xs:element name="EmitirFacturaElectronicaResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="codigoRespuesta" type="xs:string"/>
+                <xs:element name="estado" type="xs:string"/>
+                <xs:element name="cufe" type="xs:string"/>
+                <xs:element name="numeroFactura" type="xs:string"/>
+                <xs:element name="fechaValidacion" type="xs:dateTime"/>
+                <xs:element name="mensaje" type="xs:string"/>
+                <xs:element name="firmaDigitalSimulada" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Peticion: Validar Factura existente -->
+    <xs:element name="ValidarFacturaElectronicaRequest">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="cufe" type="xs:string"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Respuesta: Validar Factura -->
+    <xs:element name="ValidarFacturaElectronicaResponse">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="esValida" type="xs:boolean"/>
+                <xs:element name="estadoDian" type="xs:string"/>
+                <xs:element name="fechaAutorizacion" type="xs:dateTime"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
+  </wsdl:types>
+  <wsdl:message name="EmitirFacturaElectronicaResponse">
+    <wsdl:part element="tns:EmitirFacturaElectronicaResponse" name="EmitirFacturaElectronicaResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ValidarFacturaElectronicaRequest">
+    <wsdl:part element="tns:ValidarFacturaElectronicaRequest" name="ValidarFacturaElectronicaRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="ValidarFacturaElectronicaResponse">
+    <wsdl:part element="tns:ValidarFacturaElectronicaResponse" name="ValidarFacturaElectronicaResponse">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="EmitirFacturaElectronicaRequest">
+    <wsdl:part element="tns:EmitirFacturaElectronicaRequest" name="EmitirFacturaElectronicaRequest">
+    </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="FacturasPort">
+    <wsdl:operation name="EmitirFacturaElectronica">
+      <wsdl:input message="tns:EmitirFacturaElectronicaRequest" name="EmitirFacturaElectronicaRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:EmitirFacturaElectronicaResponse" name="EmitirFacturaElectronicaResponse">
+    </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ValidarFacturaElectronica">
+      <wsdl:input message="tns:ValidarFacturaElectronicaRequest" name="ValidarFacturaElectronicaRequest">
+    </wsdl:input>
+      <wsdl:output message="tns:ValidarFacturaElectronicaResponse" name="ValidarFacturaElectronicaResponse">
+    </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="FacturasPortSoap11" type="tns:FacturasPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="EmitirFacturaElectronica">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="EmitirFacturaElectronicaRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="EmitirFacturaElectronicaResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="ValidarFacturaElectronica">
+      <soap:operation soapAction=""/>
+      <wsdl:input name="ValidarFacturaElectronicaRequest">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="ValidarFacturaElectronicaResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="FacturasPortService">
+    <wsdl:port binding="tns:FacturasPortSoap11" name="FacturasPortSoap11">
+      <soap:address location="http://localhost:8081/ws"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
