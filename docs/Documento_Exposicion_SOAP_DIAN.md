@@ -232,16 +232,6 @@ Un ingeniero dice también lo que falta. Esto es lo que falta, sin maquillar:
 5. El mismo request con un CUFE inventado — `esValida=false`, `NO_ENCONTRADA`.
 6. Mostrar el código: el XSD, el `CufeCalculator` y el `FacturaEndpoint`.
 
-## 8. Preguntas probables del profesor y respuestas cortas
-
-- **"¿Por qué SOAP y no REST?"** — Porque la opción 2 lo pide así: la facturación electrónica DIAN se integra por SOAP, con contrato formal WSDL/XSD. REST no tiene contrato estricto; SOAP sí, y eso es lo que se quería demostrar.
-- **"¿El CUFE es real?"** — No: es simulado, con SHA-384 y la fórmula del diseño. No hay conexión con la DIAN. Es lo que pide la opción 2.
-- **"¿Dónde se guardan las facturas?"** — Hoy solo en memoria; al reiniciar se pierden. Es una limitación reconocida (§5, punto 1) y el siguiente paso es una base de datos.
-- **"¿Cómo se conecta con la pizzería?"** — Todavía no: el servicio es autónomo. La conexión al despachar un pedido es el trabajo que sigue (§6, punto 2).
-- **"¿Y el multiagente?"** — No se hizo. Usted mismo dijo en la guía del 18 de noviembre que no tiene sentido para la pizzería, y elegimos la opción 2.
-- **"¿Qué cambió del ejemplo de clase?"** — La estructura es la de la guía del 30 de octubre (Spring WS, XSD, `MessageDispatcherServlet`), pero el dominio cambió: de estudiantes a facturas DIAN, con el CUFE y la validación.
-- **"¿Por qué el puerto 8081?"** — Es el puerto del ejemplo de la guía de clase. En el portátil choca con `pedidos-service`; para la demo allá se cambia o se para pedidos.
-
 ---
 
 ## Anexos

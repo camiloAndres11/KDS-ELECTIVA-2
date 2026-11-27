@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emitir factura DIAN - StarPizza</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0d0d1a; color: #f2f2f7; }
+  .card { max-width: 780px; margin: 24px auto; background: #17172b; border-radius: 16px; padding: 28px; }
+  h1 { margin: 0 0 4px; font-size: 28px; }
+  p.sub { color: #9a9ab0; margin: 0 0 20px; }
+  h2 { font-size: 18px; margin: 22px 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; color: #b9b9cc; margin-bottom: 5px; }
+  input, select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid #2c2c48; background: #1e1e38; color: #f2f2f7; font-size: 15px; }
+  input:focus, select:focus { outline: 2px solid #e11d48; border-color: #e11d48; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-size: 16px; padding: 13px 18px; }
+  .btn-red { width: 100%; background: #e11d48; color: #fff; font-weight: 700; margin-top: 20px; }
+  .btn-red:disabled { opacity: .6; cursor: wait; }
+  .btn-ghost { background: #2c2c48; color: #f2f2f7; }
+  .result { display: none; margin-top: 20px; border-radius: 12px; padding: 16px; background: #12291a; border: 1px solid #2c7a45; }
+  .result.bad { background: #2b1215; border-color: #8a2c35; }
+  .result h3 { margin: 0 0 8px; font-size: 18px; }
+  .result .ok { color: #4ade80; font-weight: 700; }
+  .result .no { color: #f87171; font-weight: 700; }
+  .cufe { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; background: #0d0d1a; border-radius: 8px; padding: 10px; margin: 8px 0; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .row button { flex: 1; }
+  .msg { color: #9a9ab0; font-size: 14px; margin-top: 8px; }
+  .error { display: none; margin-top: 16px; color: #f87171; background: #2b1215; border: 1px solid #8a2c35; border-radius: 10px; padding: 12px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Emitir factura electrónica</h1>
+  <p class="sub">StarPizza Colombia S.A.S. &middot; Formato DIAN (simulado) &middot; Servicio SOAP</p>
+  <div class="row" style="margin-top:0">
+    <button class="btn-ghost" onclick="cargarEjemplo()">Cargar ejemplo (2 pizzas familiares)</button>
+    <button class="btn-ghost" onclick="limpiar()">Limpiar formulario</button>
+  </div>
+
+  <h2>Factura</h2>
+  <div class="grid">
+    <div><label>Número de factura</label><input id="numeroFactura" placeholder="SETP-990001"></div>
+    <div><label>Fecha de emisión</label><input id="fechaEmision" placeholder="2026-11-23T18:00:00"></div>
+  </div>
+
+  <h2>Emisor (la pizzería)</h2>
+  <div class="grid">
+    <div><label>NIT</label><input id="nit" value="900123456-1"></div>
+    <div><label>Razón social</label><input id="razonSocial" value="STARPIZZA COLOMBIA S.A.S."></div>
+    <div><label>Código municipio</label><input id="codigoMunicipio" value="11001"></div>
+    <div><label>Régimen</label><input id="regimen" value="COMUN"></div>
+  </div>
+
+  <h2>Adquiriente (el cliente)</h2>
+  <div class="grid">
+    <div><label>Número de identificación</label><input id="numeroIdentificacion" placeholder="1049654321"></div>
+    <div><label>Tipo de identificación</label>
+      <select id="tipoIdentificacion"><option>CC</option><option>NIT</option><option>CE</option><option>TI</option></select>
+    </div>
+    <div><label>Nombre completo</label><input id="nombreCompleto" placeholder="Juan Perez"></div>
+    <div><label>Email</label><input id="email" placeholder="juan.perez@uptc.edu.co"></div>
+  </div>
+
+  <h2>Productos</h2>
+  <div class="grid3">
+    <div><label>Código</label><input id="codigoProducto" placeholder="PIZ-FAM-01"></div>
+    <div><label>Descripción</label><input id="descripcion" placeholder="Pizza Familiar Pepperoni Especial"></div>
+    <div><label>Cantidad</label><input id="cantidad" type="number" min="1" placeholder="2"></div>
+    <div><label>Precio unitario</label><input id="precioUnitario" type="number" min="0" step="0.01" placeholder="45000"></div>
+    <div><label>Subtotal línea</label><input id="subtotalLinea" type="number" min="0" step="0.01" value="0.00" readonly></div>
+  </div>
+
+  <h2>Totales</h2>
+  <div class="grid3">
+    <div><label>Subtotal</label><input id="subtotal" type="number" step="0.01" value="0.00" readonly></div>
+    <div><label>IVA (19%)</label><input id="iva" type="number" step="0.01" value="0.00" readonly></div>
+    <div><label>Impoconsumo (8%)</label><input id="impoconsumo" type="number" step="0.01" value="0.00" readonly></div>
+  </div>
+  <div class="grid" style="margin-top:12px">
+    <div><label>Total</label><input id="total" type="number" step="0.01" value="0.00" readonly></div>
+    <div><label>Clave técnica</label><input id="claveTecnica" value="fc8eac422eba16e22ffd8c6f94b3f40a6e38162c"></div>
+  </div>
+
+  <button class="btn-red" id="btnEmitir" onclick="emitir()">Emitir factura</button>
+  <div class="error" id="errorBox"></div>
+
+  <div class="result" id="resultBox">
+    <h3>Factura <span id="resEstado" class="ok"></span></h3>
+    <div>CUFE:</div>
+    <div class="cufe" id="resCufe"></div>
+    <div class="row">
+      <button class="btn-ghost" onclick="copiarCufe()">Copiar CUFE</button>
+      <button class="btn-ghost" onclick="validar(true)">Validar este CUFE</button>
+      <button class="btn-ghost" onclick="validar(false)">Probar con CUFE falso</button>
+    </div>
+    <div class="msg" id="resMsg"></div>
+    <div class="msg" id="resVal"></div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function cargarEjemplo() {
+    $('numeroFactura').value = 'SETP-990001';
+    $('fechaEmision').value = '2026-11-23T18:00:00';
+    $('numeroIdentificacion').value = '1049654321';
+    $('tipoIdentificacion').value = 'CC';
+    $('nombreCompleto').value = 'Juan Perez';
+    $('email').value = 'juan.perez@uptc.edu.co';
+    $('codigoProducto').value = 'PIZ-FAM-01';
+    $('descripcion').value = 'Pizza Familiar Pepperoni Especial';
+    $('cantidad').value = '2';
+    $('precioUnitario').value = '45000';
+    recalc();
+  }
+
+  function limpiar() {
+    ['numeroFactura', 'fechaEmision', 'numeroIdentificacion', 'nombreCompleto', 'email', 'codigoProducto', 'descripcion', 'cantidad', 'precioUnitario'].forEach((id) => { $(id).value = ''; });
+    $('tipoIdentificacion').value = 'CC';
+    recalc();
+  }
+
+  function recalc() {
+    const cant = parseFloat($('cantidad').value) || 0;
+    const precio = parseFloat($('precioUnitario').value) || 0;
+    const subLinea = cant * precio;
+    $('subtotalLinea').value = subLinea.toFixed(2);
+    $('subtotal').value = subLinea.toFixed(2);
+    $('iva').value = (subLinea * 0.19).toFixed(2);
+    $('impoconsumo').value = (subLinea * 0.08).toFixed(2);
+    $('total').value = (subLinea * 1.27).toFixed(2);
+  }
+  ['cantidad', 'precioUnitario'].forEach((id) => $(id).addEventListener('input', recalc));
+
+  function showError(msg) {
+    const box = $('errorBox');
+    box.style.display = 'block';
+    box.textContent = msg;
+  }
+  function hideError() { $('errorBox').style.display = 'none'; }
+
+  async function emitir() {
+    hideError();
+    $('resultBox').style.display = 'none';
+    $('resVal').textContent = '';
+    const btn = $('btnEmitir');
+    btn.disabled = true; btn.textContent = 'Emitiendo...';
+    // Si no puso numero de factura o fecha, se generan solos y se ven en el formulario.
+    if (!$('numeroFactura').value.trim()) {
+      $('numeroFactura').value = 'SETP-' + String(Date.now()).slice(-6);
+    }
+    if (!$('fechaEmision').value.trim()) {
+      $('fechaEmision').value = new Date().toISOString().slice(0, 19);
+    }
+    const body = {
+      numeroFactura: $('numeroFactura').value,
+      fechaEmision: $('fechaEmision').value,
+      emisor: { nit: $('nit').value, razonSocial: $('razonSocial').value, codigoMunicipio: $('codigoMunicipio').value, regimen: $('regimen').value },
+      adquiriente: { numeroIdentificacion: $('numeroIdentificacion').value, tipoIdentificacion: $('tipoIdentificacion').value, nombreCompleto: $('nombreCompleto').value, email: $('email').value },
+      lineas: [{ codigoProducto: $('codigoProducto').value, descripcion: $('descripcion').value, cantidad: parseInt($('cantidad').value, 10), precioUnitario: parseFloat($('precioUnitario').value).toFixed(2), subtotal: parseFloat($('subtotalLinea').value).toFixed(2) }],
+      subtotal: parseFloat($('subtotal').value).toFixed(2),
+      iva: parseFloat($('iva').value).toFixed(2),
+      impoconsumo: parseFloat($('impoconsumo').value).toFixed(2),
+      total: parseFloat($('total').value).toFixed(2),
+      claveTecnica: $('claveTecnica').value,
+    };
+    try {
+      const r = await fetch('/api/emitir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok || j.error) { showError(j.error || 'Error al emitir la factura'); return; }
+      const box = $('resultBox');
+      box.style.display = 'block';
+      box.classList.toggle('bad', j.estado !== 'AUTORIZADA');
+      const est = $('resEstado');
+      est.textContent = j.estado || '';
+      est.className = j.estado === 'AUTORIZADA' ? 'ok' : 'no';
+      $('resCufe').textContent = j.cufe || '(sin CUFE)';
+      $('resMsg').textContent = j.mensaje || '';
+    } catch (e) {
+      showError('No se pudo hablar con el servicio. ¿Está corriendo el SOAP en el puerto 8081?');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Emitir factura';
+    }
+  }
+
+  function copiarCufe() {
+    const t = $('resCufe').textContent;
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+  }
+
+  async function validar(real) {
+    hideError();
+    const cufe = real ? $('resCufe').textContent : '0000falso';
+    const out = $('resVal');
+    out.textContent = 'Validando...';
+    try {
+      const r = await fetch('/api/validar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cufe }) });
+      const j = await r.json();
+      if (!r.ok || j.error) { showError(j.error || 'Error al validar'); out.textContent = ''; return; }
+      out.textContent = real
+        ? 'Validación: ' + (j.esValida ? 'VÁLIDA' : 'NO VÁLIDA') + ' — ' + (j.estadoDian || '')
+        : 'CUFE falso: ' + (j.esValida ? 'VÁLIDA (¡mal!)' : 'NO VÁLIDA') + ' — ' + (j.estadoDian || '');
+    } catch (e) {
+      showError('No se pudo validar. ¿Está corriendo el SOAP en el puerto 8081?');
+      out.textContent = '';
+    }
+  }
+</script>
+</body>
+</html>
